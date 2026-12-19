@@ -6,13 +6,13 @@ return {
       require("todo-comments").setup {}
     end,
   },
-  {
-    "EmranMR/tree-sitter-blade",
-    ft = "blade",
-    config = function()
-      require("nvim-treesitter").install "blade"
-    end,
-  },
+  -- {
+  --   "EmranMR/tree-sitter-blade",
+  --   ft = "blade",
+  --   config = function()
+  --     require("nvim-treesitter").install "blade"
+  --   end,
+  -- },
   {
     "mfussenegger/nvim-dap",
     config = function()

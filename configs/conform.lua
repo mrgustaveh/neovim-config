@@ -1,6 +1,6 @@
 local options = {
   formatters_by_ft = {
-    go = { "gofumpt" },
+    -- go = { "gofumpt" },
     c_pp = { "clang-format" },
     c = { "clang_format" },
     cpp = { "clang_format" },
@@ -10,10 +10,10 @@ local options = {
     typescript = { "prettierd" },
     typescriptreact = { "prettierd" },
     python = { "isort", "black" },
-    rust = { "rustfmt" },
+    -- rust = { "rustfmt" },
     bash = { "shfmt" },
-    templ = { "templ" },
-    blade = { "blade-formatter" },
+    -- templ = { "templ" },
+    -- blade = { "blade-formatter" },
     css = { "prettierd" },
     html = { "prettierd" },
   },

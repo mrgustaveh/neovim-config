@@ -8,19 +8,19 @@ local lspconfig = require "nvchad.configs.lspconfig"
 lspconfig.servers = {
   "html",
   "clangd",
-  "gopls",
+  -- "gopls",
   "lua_ls",
   "ts_ls",
   "tailwindcss",
   "eslint",
   "pyright",
-  "rust_analyzer",
+  -- "rust_analyzer",
   "bashls",
-  "templ",
+  -- "templ",
   "intelephense",
   "cssls",
   "dockerls",
-  "jdtls",
+  -- "jdtls",
   "glsl_analyzer",
 }
 
@@ -46,211 +46,211 @@ for _, lsp in ipairs(default_servers) do
 end
 
 -- -- rust config - Mainly to disable all the noise
-vim.lsp.config("rust_analyzer", {
-  on_attach = function(client, bufnr)
-    -- Keep LSP navigation
-    on_attach(client, bufnr)
-
-    -- Disable diagnostics
-    vim.diagnostic.enable(false, { bufnr = bufnr })
-
-    -- Disable completion
-    client.server_capabilities.completionProvider = nil
-
-    -- Disable code actions
-    client.server_capabilities.codeActionProvider = nil
-
-    -- Disable inlay hints
-    client.server_capabilities.inlayHintProvider = nil
-
-    -- Disable semantic highlighting
-    client.server_capabilities.semanticTokensProvider = nil
-  end,
-  on_init = on_init,
-  capabilities = capabilities,
-})
+-- vim.lsp.config("rust_analyzer", {
+--   on_attach = function(client, bufnr)
+--     -- Keep LSP navigation
+--     on_attach(client, bufnr)
+--
+--     -- Disable diagnostics
+--     vim.diagnostic.enable(false, { bufnr = bufnr })
+--
+--     -- Disable completion
+--     client.server_capabilities.completionProvider = nil
+--
+--     -- Disable code actions
+--     client.server_capabilities.codeActionProvider = nil
+--
+--     -- Disable inlay hints
+--     client.server_capabilities.inlayHintProvider = nil
+--
+--     -- Disable semantic highlighting
+--     client.server_capabilities.semanticTokensProvider = nil
+--   end,
+--   on_init = on_init,
+--   capabilities = capabilities,
+-- })
 
 -- Go configs
-vim.lsp.config("gopls", {
-  on_attach = function(client, bufnr)
-    -- keep NvChad defaults
-    on_attach(client, bufnr)
-
-    -- Auto-organize imports on save
-    vim.api.nvim_create_autocmd("BufWritePre", {
-      buffer = bufnr,
-      callback = function()
-        local params = vim.lsp.util.make_range_params()
-        params.context = { only = { "source.organizeImports" } }
-        local result = vim.lsp.buf_request_sync(bufnr, "textDocument/codeAction", params, 3000)
-        for _, res in pairs(result or {}) do
-          for _, action in pairs(res.result or {}) do
-            if action.edit then
-              vim.lsp.util.apply_workspace_edit(action.edit, "utf-8")
-            end
-          end
-        end
-      end,
-    })
-
-    -- Go-only: Fill struct instantly
-    vim.keymap.set("n", "<leader>fs", function()
-      vim.lsp.buf.code_action {
-        apply = true,
-        filter = function(action)
-          return action.title:match "^Fill"
-        end,
-      }
-    end, { buffer = bufnr, desc = "Go: Fill struct" })
-  end,
-
-  on_init = on_init,
-  capabilities = capabilities,
-
-  settings = {
-    gopls = {
-      usePlaceholders = false,
-      completeUnimported = true,
-      staticcheck = true,
-      analyses = {
-        unusedparams = true,
-        nilness = true,
-        unusedwrite = true,
-      },
-    },
-  },
-})
+-- vim.lsp.config("gopls", {
+--   on_attach = function(client, bufnr)
+--     -- keep NvChad defaults
+--     on_attach(client, bufnr)
+--
+--     -- Auto-organize imports on save
+--     vim.api.nvim_create_autocmd("BufWritePre", {
+--       buffer = bufnr,
+--       callback = function()
+--         local params = vim.lsp.util.make_range_params()
+--         params.context = { only = { "source.organizeImports" } }
+--         local result = vim.lsp.buf_request_sync(bufnr, "textDocument/codeAction", params, 3000)
+--         for _, res in pairs(result or {}) do
+--           for _, action in pairs(res.result or {}) do
+--             if action.edit then
+--               vim.lsp.util.apply_workspace_edit(action.edit, "utf-8")
+--             end
+--           end
+--         end
+--       end,
+--     })
+--
+--     -- Go-only: Fill struct instantly
+--     vim.keymap.set("n", "<leader>fs", function()
+--       vim.lsp.buf.code_action {
+--         apply = true,
+--         filter = function(action)
+--           return action.title:match "^Fill"
+--         end,
+--       }
+--     end, { buffer = bufnr, desc = "Go: Fill struct" })
+--   end,
+--
+--   on_init = on_init,
+--   capabilities = capabilities,
+--
+--   settings = {
+--     gopls = {
+--       usePlaceholders = false,
+--       completeUnimported = true,
+--       staticcheck = true,
+--       analyses = {
+--         unusedparams = true,
+--         nilness = true,
+--         unusedwrite = true,
+--       },
+--     },
+--   },
+-- })
 
 -- Java configs
-local mason_jdtls = vim.fn.stdpath "data" .. "/mason/packages/jdtls"
-local jdtls_launcher = vim.fn.glob(mason_jdtls .. "/plugins/org.eclipse.equinox.launcher_*.jar")
-local jdtls_project = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
-local jdtls_workspace = vim.fn.stdpath "cache" .. "/jdtls/" .. jdtls_project
-
-vim.lsp.config("jdtls", {
-  on_attach = on_attach,
-  on_init = on_init,
-  capabilities = capabilities,
-  cmd = {
-    "java",
-    "-Declipse.application=org.eclipse.jdt.ls.core.id1",
-    "-Dosgi.bundles.defaultStartLevel=4",
-    "-Declipse.product=org.eclipse.jdt.ls.core.product",
-    "-Dlog.protocol=true",
-    "-Dlog.level=ALL",
-    "-Xmx1g",
-    "--add-modules=ALL-SYSTEM",
-    "--add-opens",
-    "java.base/java.util=ALL-UNNAMED",
-    "--add-opens",
-    "java.base/java.lang=ALL-UNNAMED",
-    "-jar",
-    jdtls_launcher,
-    "-configuration",
-    mason_jdtls .. "/config_linux",
-    "-data",
-    jdtls_workspace,
-  },
-})
+-- local mason_jdtls = vim.fn.stdpath "data" .. "/mason/packages/jdtls"
+-- local jdtls_launcher = vim.fn.glob(mason_jdtls .. "/plugins/org.eclipse.equinox.launcher_*.jar")
+-- local jdtls_project = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
+-- local jdtls_workspace = vim.fn.stdpath "cache" .. "/jdtls/" .. jdtls_project
+--
+-- vim.lsp.config("jdtls", {
+--   on_attach = on_attach,
+--   on_init = on_init,
+--   capabilities = capabilities,
+--   cmd = {
+--     "java",
+--     "-Declipse.application=org.eclipse.jdt.ls.core.id1",
+--     "-Dosgi.bundles.defaultStartLevel=4",
+--     "-Declipse.product=org.eclipse.jdt.ls.core.product",
+--     "-Dlog.protocol=true",
+--     "-Dlog.level=ALL",
+--     "-Xmx1g",
+--     "--add-modules=ALL-SYSTEM",
+--     "--add-opens",
+--     "java.base/java.util=ALL-UNNAMED",
+--     "--add-opens",
+--     "java.base/java.lang=ALL-UNNAMED",
+--     "-jar",
+--     jdtls_launcher,
+--     "-configuration",
+--     mason_jdtls .. "/config_linux",
+--     "-data",
+--     jdtls_workspace,
+--   },
+-- })
 
 -- Templ configs
-vim.lsp.config("templ", {
-  on_attach = on_attach,
-  on_init = on_init,
-  capabilities = capabilities,
-  filetypes = { "html", "templ" },
-})
+-- vim.lsp.config("templ", {
+--   on_attach = on_attach,
+--   on_init = on_init,
+--   capabilities = capabilities,
+--   filetypes = { "html", "templ" },
+-- })
 
 -- PHP/Blade configs
-vim.lsp.config("intelephense", {
-  on_attach = on_attach,
-  on_init = on_init,
-  capabilities = capabilities,
-  filetypes = { "php", "blade" },
-  settings = {
-    intelephense = {
-      files = {
-        associations = { "*.php", "*.blade.php" },
-      },
-      stubs = {
-        "apache",
-        "bcmath",
-        "bz2",
-        "calendar",
-        "com_dotnet",
-        "Core",
-        "ctype",
-        "curl",
-        "date",
-        "dba",
-        "dom",
-        "enchant",
-        "exif",
-        "FFI",
-        "fileinfo",
-        "filter",
-        "fpm",
-        "ftp",
-        "gd",
-        "gettext",
-        "gmp",
-        "hash",
-        "iconv",
-        "imap",
-        "intl",
-        "json",
-        "ldap",
-        "libxml",
-        "mbstring",
-        "meta",
-        "mysqli",
-        "oci8",
-        "odbc",
-        "openssl",
-        "pcntl",
-        "pcre",
-        "PDO",
-        "pdo_ibm",
-        "pdo_mysql",
-        "pdo_pgsql",
-        "pdo_sqlite",
-        "pgsql",
-        "Phar",
-        "posix",
-        "pspell",
-        "readline",
-        "Reflection",
-        "session",
-        "shmop",
-        "SimpleXML",
-        "snmp",
-        "soap",
-        "sockets",
-        "sodium",
-        "SPL",
-        "sqlite3",
-        "standard",
-        "superglobals",
-        "sysvmsg",
-        "sysvsem",
-        "sysvshm",
-        "tidy",
-        "tokenizer",
-        "xml",
-        "xmlreader",
-        "xmlrpc",
-        "xmlwriter",
-        "xsl",
-        "Zend OPcache",
-        "zip",
-        "zlib",
-        "wordpress",
-        "phpunit",
-        "laravel",
-      },
-    },
-  },
-})
+-- vim.lsp.config("intelephense", {
+--   on_attach = on_attach,
+--   on_init = on_init,
+--   capabilities = capabilities,
+--   filetypes = { "php", "blade" },
+--   settings = {
+--     intelephense = {
+--       files = {
+--         associations = { "*.php", "*.blade.php" },
+--       },
+--       stubs = {
+--         "apache",
+--         "bcmath",
+--         "bz2",
+--         "calendar",
+--         "com_dotnet",
+--         "Core",
+--         "ctype",
+--         "curl",
+--         "date",
+--         "dba",
+--         "dom",
+--         "enchant",
+--         "exif",
+--         "FFI",
+--         "fileinfo",
+--         "filter",
+--         "fpm",
+--         "ftp",
+--         "gd",
+--         "gettext",
+--         "gmp",
+--         "hash",
+--         "iconv",
+--         "imap",
+--         "intl",
+--         "json",
+--         "ldap",
+--         "libxml",
+--         "mbstring",
+--         "meta",
+--         "mysqli",
+--         "oci8",
+--         "odbc",
+--         "openssl",
+--         "pcntl",
+--         "pcre",
+--         "PDO",
+--         "pdo_ibm",
+--         "pdo_mysql",
+--         "pdo_pgsql",
+--         "pdo_sqlite",
+--         "pgsql",
+--         "Phar",
+--         "posix",
+--         "pspell",
+--         "readline",
+--         "Reflection",
+--         "session",
+--         "shmop",
+--         "SimpleXML",
+--         "snmp",
+--         "soap",
+--         "sockets",
+--         "sodium",
+--         "SPL",
+--         "sqlite3",
+--         "standard",
+--         "superglobals",
+--         "sysvmsg",
+--         "sysvsem",
+--         "sysvshm",
+--         "tidy",
+--         "tokenizer",
+--         "xml",
+--         "xmlreader",
+--         "xmlrpc",
+--         "xmlwriter",
+--         "xsl",
+--         "Zend OPcache",
+--         "zip",
+--         "zlib",
+--         "wordpress",
+--         "phpunit",
+--         "laravel",
+--       },
+--     },
+--   },
+-- })
 
 -- Python
 vim.lsp.config("pyright", {
@@ -283,7 +283,7 @@ vim.lsp.config("pyright", {
   },
 })
 
--- C/CPP shit
+-- C/CPP 
 vim.lsp.config("clangd", {
   on_attach = function(client, bufnr)
     client.server_capabilities.documentFormattingProvider = false

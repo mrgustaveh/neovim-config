@@ -3,7 +3,7 @@ local lint = require "lint"
 lint.linters_by_ft = {
   lua = { "luacheck" },
   python = { "flake8" },
-  go = { "golangcilint" },
+  -- go = { "golangcilint" },
 }
 
 lint.linters.flake8.args = {
