@@ -99,10 +99,10 @@ return {
       require "configs.mason-conform"
     end,
   },
-  {
-    "wakatime/vim-wakatime",
-    lazy = false,
-  },
+  -- {
+  --   "wakatime/vim-wakatime",
+  --   lazy = false,
+  -- },
   {
     "kylechui/nvim-surround",
     version = "*",
